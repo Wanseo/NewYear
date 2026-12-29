@@ -2,10 +2,8 @@
 [hidden] { display: none !important }
 body { margin: 0; background: white; color: #202024; font: 15px -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif }
 main { width: min(92%, 960px, 113svh); margin: clamp(20px, 5svh, 58px) auto }
-header, h1, #status, button, a, .controls, aside { display: flex; align-items: center }
-header { justify-content: space-between; margin-bottom: 18px }
-h1 { font-size: clamp(20px, 3vw, 27px); letter-spacing: -.055em; gap: 12px; margin: 0 }
-.mark { width: 23px; height: 27px; background: radial-gradient(circle at 50% 41%, white 24%, transparent 26%), #fa393e; border-radius: 5px; transform: rotate(9deg); box-shadow: -4px 2px white, -6px 3px #ffadae; margin-left: 6px }
+header, #status, button, a, .controls, aside { display: flex; align-items: center }
+header { justify-content: flex-end; margin-bottom: 18px }
 #status { color: #68686e; font-size: 13px; gap: 7px }
 #status:before { content: ''; width: 8px; height: 8px; background: #c5c5cb; border-radius: 50% }
 .live:before { background: #32bd60 !important }
