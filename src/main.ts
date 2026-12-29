@@ -1,4 +1,5 @@
 import './style.css'
+import { sunset } from './sunset'
 import { createFilter } from './filter'
 
 const video = document.querySelector('video')!
@@ -15,38 +16,52 @@ const review = document.querySelector<HTMLImageElement>('#review')!
 const save = document.querySelector<HTMLAnchorElement>('#save')!
 const back = document.querySelector<HTMLButtonElement>('#back')!
 const effect = document.querySelector<HTMLCanvasElement>('#effect')!
-const filter = document.querySelector<HTMLButtonElement>('#filter')!
-const filters = document.querySelector<HTMLElement>('#filters')!
-const hint = document.querySelector('#hint')!
+const filters = document.querySelector<HTMLFieldSetElement>('#filters')!
+const options = filters.querySelectorAll('button')
+const hint = document.querySelector<HTMLElement>('#hint')!
+const preview = sunset(200, 128)
+filters.querySelectorAll('canvas').forEach(canvas => {
+  canvas.width = preview.width
+  canvas.height = preview.height
+  canvas.getContext('2d')!.drawImage(preview, 0, 0)
+})
+let mode = 'all'
+function choose(value: string) {
+  mode = value
+  options.forEach(button => { button.ariaPressed = String(button.dataset.mode === mode) })
+}
 function filterError(error: unknown) {
   if (recording?.state === "recording") recording.stop()
   console.error(error)
   effect.hidden = true
-  filter.ariaPressed = 'false'
+  choose('plain')
   hint.textContent = '필터를 불러오지 못했어요. 다시 눌러 주세요.'
 }
-const initialize = createFilter(video, effect, filterError)
+const initialize = createFilter(video, effect, filterError, () => mode)
 let loading = false
 async function applyFilter() {
-  effect.hidden = filter.ariaPressed !== 'true' || !review.hidden
-  hint.textContent = effect.hidden ? '기본 카메라' : '양손을 들어 숫자를 움직여 보세요.'
+  effect.hidden = mode === 'plain' || !back.hidden
+  const tip = mode === 'tears' ? '얼굴을 카메라에 비춰 보세요.' : mode === 'sunset' ? '픽셀 노을 배경' : '양손을 들어 숫자를 움직여 보세요.'
+  hint.textContent = effect.hidden ? '기본 카메라' : tip
   if (!ready || effect.hidden || loading) return
-  loading = shutter.disabled = filter.disabled = true
+  loading = shutter.disabled = filters.disabled = true
   hint.textContent = '필터 준비 중…'
   try {
     await initialize()
-    hint.textContent = '양손을 들어 숫자를 움직여 보세요.'
+    hint.textContent = tip
   } catch (error) {
     filterError(error)
   } finally {
-    loading = filter.disabled = false
+    loading = filters.disabled = false
     shutter.disabled = !ready || busy || loading
   }
 }
-filter.onclick = () => {
-  filter.ariaPressed = String(filter.ariaPressed !== 'true')
-  void applyFilter()
-}
+options.forEach(button => {
+  button.onclick = () => {
+    choose(button.dataset.mode!)
+    void applyFilter()
+  }
+})
 
 const playback = document.querySelector<HTMLVideoElement>('#playback')!
 const modes = document.querySelector<HTMLElement>('#modes')!
@@ -69,7 +84,7 @@ function showCamera() {
   review.removeAttribute('src')
   modes.hidden = false
   updateSave()
-  filters.hidden = false
+  filters.hidden = hint.hidden = false
   void applyFilter()
   save.hidden = !gallery.firstChild
   timer.hidden = shutter.hidden = false
@@ -160,7 +175,7 @@ function addItem(url: string, poster: string, extension: string) {
       void playback.play().catch(() => {})
     } else review.src = url
     back.hidden = false
-    modes.hidden = filters.hidden = effect.hidden = true
+    modes.hidden = filters.hidden = hint.hidden = effect.hidden = true
     intro.hidden = timer.hidden = shutter.hidden = true
     status.textContent = (clip ? '동영상' : '사진') + ' 보기' + (ready ? ' · 카메라 켜짐' : '')
     updateSave(tile)
@@ -263,7 +278,7 @@ shutter.onclick = async () => {
     return
   }
   if (!ready || busy || loading) return
-  busy = filter.disabled = timer.disabled = shutter.disabled = true
+  busy = filters.disabled = timer.disabled = shutter.disabled = true
   movie.disabled = photo.disabled = mic.disabled = true
   let audio: MediaStream | undefined
   try {
@@ -299,7 +314,7 @@ shutter.onclick = async () => {
   } finally {
     audio?.getTracks().forEach(track => track.stop())
     countdown.value = ''
-    busy = filter.disabled = timer.disabled = false
+    busy = filters.disabled = timer.disabled = false
     movie.disabled = photo.disabled = mic.disabled = false
     shutter.disabled = !ready || loading
   }

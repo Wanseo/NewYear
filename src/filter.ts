@@ -22,7 +22,7 @@ async function load() {
   return {segment,hands,face}
 }
 
-export function createFilter(video: HTMLVideoElement, canvas: HTMLCanvasElement, onError: (error: unknown) => void) {
+export function createFilter(video: HTMLVideoElement, canvas: HTMLCanvasElement, onError: (error: unknown) => void, getMode: () => string) {
   const ctx = canvas.getContext('2d')!
   const frame = document.createElement('canvas')
   const f = frame.getContext('2d')!
@@ -41,8 +41,16 @@ export function createFilter(video: HTMLVideoElement, canvas: HTMLCanvasElement,
       canvas.height = frame.height = h
       background = sunset(w,h)
     }
+    const mode = getMode()
+    const scenery = mode === 'all' || mode === 'sunset'
+    const numbers = mode === 'all' || mode === 'numbers'
+    const tears = mode === 'all' || mode === 'tears'
     ctx.imageSmoothingEnabled = false
-    ctx.drawImage(background,0,0,w,h)
+    if (scenery) ctx.drawImage(background,0,0,w,h)
+    else {
+      ctx.fillStyle = '#39363f'
+      ctx.fillRect(0,0,w,h)
+    }
     ctx.imageSmoothingEnabled = true
     const size=Math.min(h*.235,w*.195)
     ctx.font='900 '+size+'px "Arial Black", Arial, sans-serif'
@@ -57,29 +65,32 @@ export function createFilter(video: HTMLVideoElement, canvas: HTMLCanvasElement,
       f.setTransform(-1,0,0,1,w,0)
       f.drawImage(video,(video.videoWidth-sw)/2,(video.videoHeight-sh)/2,sw,sh,0,0,w,h)
       f.resetTransform()
-      const face = models.face.detectForVideo(frame,time).faceLandmarks[0]
-      const points = models.hands.detectForVideo(frame,time).landmarks.map(hand=>hand[9]).sort((a,b)=>a.x-b.x)
+      const face = tears && models.face.detectForVideo(frame,time).faceLandmarks[0]
+      const points = numbers ? models.hands.detectForVideo(frame,time).landmarks.map(hand=>hand[9]).sort((a,b)=>a.x-b.x) : []
       points.forEach((p,i)=>{
         const side = points.length===2 ? i : Number(p.x>.5)
         targets[side]={x:p.x,y:p.y-.09}
       })
-      models.segment.segmentForVideo(frame,time,result=>{
-        const data = result.confidenceMasks![0]
-        if(mask.width!==data.width || mask.height!==data.height) {
-          mask.width=data.width
-          mask.height=data.height
-        }
-        const pixels=m.createImageData(mask.width,mask.height)
-        const confidence=data.getAsFloat32Array()
-        for(let i=0;i<confidence.length;i++) pixels.data[4*i+3]=(confidence[i]-.22)*460
-        m.putImageData(pixels,0,0)
-      })
-      f.globalCompositeOperation='destination-in'
-      f.drawImage(mask,0,0,w,h)
-      f.globalCompositeOperation='source-over'
+      if (scenery) {
+        models.segment.segmentForVideo(frame,time,result=>{
+          const data = result.confidenceMasks![0]
+          if(mask.width!==data.width || mask.height!==data.height) {
+            mask.width=data.width
+            mask.height=data.height
+          }
+          const pixels=m.createImageData(mask.width,mask.height)
+          const confidence=data.getAsFloat32Array()
+          for(let i=0;i<confidence.length;i++) pixels.data[4*i+3]=(confidence[i]-.22)*460
+          m.putImageData(pixels,0,0)
+        })
+        f.globalCompositeOperation='destination-in'
+        f.drawImage(mask,0,0,w,h)
+        f.globalCompositeOperation='source-over'
+      }
       ctx.drawImage(frame,0,0)
       if (face) drawTears(ctx,face,time)
     }
+    if (!numbers) return
     ctx.save()
     ctx.textAlign='center'
     ctx.textBaseline='middle'
