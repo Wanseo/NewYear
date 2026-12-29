@@ -1,9 +1,10 @@
+import { drawTears } from './tears'
 import { sunset } from './sunset'
 import loader from '@mediapipe/tasks-vision/vision_wasm_internal.js?url'
 import binary from '@mediapipe/tasks-vision/vision_wasm_internal.wasm?url'
 
 async function load() {
-  const { HandLandmarker, ImageSegmenter, FilesetResolver } = await import('@mediapipe/tasks-vision')
+  const { FaceLandmarker, HandLandmarker, ImageSegmenter, FilesetResolver } = await import('@mediapipe/tasks-vision')
   const root = import.meta.env.BASE_URL + 'models/'
   const files = await FilesetResolver.isSimdSupported()
     ? {wasmLoaderPath: loader, wasmBinaryPath: binary}
@@ -15,7 +16,10 @@ async function load() {
   const hands = await HandLandmarker.createFromOptions(files,{
     baseOptions:{modelAssetPath:root+'hands.task'}, runningMode:'VIDEO', numHands:2,
   })
-  return {segment,hands}
+  const face = await FaceLandmarker.createFromOptions(files, {
+    baseOptions: {modelAssetPath:root+'face.task'}, runningMode:'VIDEO', numFaces:1,
+  })
+  return {segment,hands,face}
 }
 
 export function createFilter(video: HTMLVideoElement, canvas: HTMLCanvasElement, onError: (error: unknown) => void) {
@@ -37,7 +41,9 @@ export function createFilter(video: HTMLVideoElement, canvas: HTMLCanvasElement,
       canvas.height = frame.height = h
       background = sunset(w,h)
     }
-    ctx.drawImage(background,0,0)
+    ctx.imageSmoothingEnabled = false
+    ctx.drawImage(background,0,0,w,h)
+    ctx.imageSmoothingEnabled = true
     const size=Math.min(h*.235,w*.195)
     ctx.font='900 '+size+'px "Arial Black", Arial, sans-serif'
     const prefixWidth = ctx.measureText('202').width
@@ -51,6 +57,7 @@ export function createFilter(video: HTMLVideoElement, canvas: HTMLCanvasElement,
       f.setTransform(-1,0,0,1,w,0)
       f.drawImage(video,(video.videoWidth-sw)/2,(video.videoHeight-sh)/2,sw,sh,0,0,w,h)
       f.resetTransform()
+      const face = models.face.detectForVideo(frame,time).faceLandmarks[0]
       const points = models.hands.detectForVideo(frame,time).landmarks.map(hand=>hand[9]).sort((a,b)=>a.x-b.x)
       points.forEach((p,i)=>{
         const side = points.length===2 ? i : Number(p.x>.5)
@@ -71,6 +78,7 @@ export function createFilter(video: HTMLVideoElement, canvas: HTMLCanvasElement,
       f.drawImage(mask,0,0,w,h)
       f.globalCompositeOperation='source-over'
       ctx.drawImage(frame,0,0)
+      if (face) drawTears(ctx,face,time)
     }
     ctx.save()
     ctx.textAlign='center'

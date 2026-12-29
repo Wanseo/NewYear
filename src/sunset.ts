@@ -51,5 +51,18 @@ export function sunset(w: number, h: number) {
     const u=rnd()
     oval(w*u,h*(1.04-.25*Math.pow(2*u-1,2)+rnd()*.19),h*rnd()*.026,h*rnd()*.03,['#262635','#35302d','#504127','#84602f'][Math.floor(rnd()**2*4)])
   }
-  return scene
+  // Reduce the landscape to square pixels and a limited sunset palette.
+  const pixel = Math.min(w,h)/112
+  const small = document.createElement('canvas')
+  small.width = Math.round(w/pixel)
+  small.height = Math.round(h/pixel)
+  const pen = small.getContext('2d')!
+  pen.imageSmoothingQuality = 'high'
+  pen.drawImage(scene,0,0,small.width,small.height)
+  const pixels = pen.getImageData(0,0,small.width,small.height)
+  for (let i=0; i<pixels.data.length; i+=4) {
+    for (let j=i; j<i+3; j++) pixels.data[j] = Math.round(pixels.data[j]/12)*12
+  }
+  pen.putImageData(pixels,0,0)
+  return small
 }
