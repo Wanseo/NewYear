@@ -3,8 +3,9 @@
 body { margin: 0; background: white; color: #202024; font: 15px -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif }
 main { width: min(92%, 960px, 113svh); margin: clamp(20px, 5svh, 58px) auto }
 header, #status, button, a, .controls, aside { display: flex; align-items: center }
-header { justify-content: flex-end; margin-bottom: 18px }
-#status { color: #68686e; font-size: 13px; gap: 7px }
+header { flex-wrap: wrap; gap: 10px 16px; margin-bottom: 18px }
+h1 { margin: 0; font-size: clamp(30px, 7vw, 56px); font-weight: 800; letter-spacing: -.035em; line-height: 1.1 }
+#status { margin-left: auto; color: #68686e; font-size: 13px; gap: 7px }
 #status:before { content: ''; width: 8px; height: 8px; background: #c5c5cb; border-radius: 50% }
 .live:before { background: #32bd60 !important }
 .screen { position: relative; aspect-ratio: 16/9; border-radius: 20px; overflow: hidden; background: radial-gradient(ellipse at top,#36363c,#17171a 85%); color: white; box-shadow: 0 8px 24px #15152312 }
