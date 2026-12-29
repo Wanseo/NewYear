@@ -38,7 +38,14 @@ export function createFilter(video: HTMLVideoElement, canvas: HTMLCanvasElement,
       background = sunset(w,h)
     }
     ctx.drawImage(background,0,0)
-    const targets = [{x:.27,y:.74+.052*Math.sin(time/520)}, {x:.84,y:.68-.052*Math.sin(time/520)}]
+    const size=Math.min(h*.235,w*.195)
+    ctx.font='900 '+size+'px "Arial Black", Arial, sans-serif'
+    const prefixWidth = ctx.measureText('202').width
+    const digitWidth = ctx.measureText('6').width
+    const left = Math.max(.02*w, .27*w-(prefixWidth+digitWidth)/2)
+    const home = {x:(left+prefixWidth+digitWidth/2)/w, y:.74}
+    if (!models) Object.assign(positions[0], home)
+    const targets = [home, {x:.84,y:.68-.052*Math.sin(time/520)}]
     if (models && video.readyState>=2) {
       const sw = Math.min(video.videoWidth,video.videoHeight*ratio), sh = sw/ratio
       f.setTransform(-1,0,0,1,w,0)
@@ -47,7 +54,7 @@ export function createFilter(video: HTMLVideoElement, canvas: HTMLCanvasElement,
       const points = models.hands.detectForVideo(frame,time).landmarks.map(hand=>hand[9]).sort((a,b)=>a.x-b.x)
       points.forEach((p,i)=>{
         const side = points.length===2 ? i : Number(p.x>.5)
-        targets[side]={x:p.x-(side ? 0 : .115),y:p.y-.09}
+        targets[side]={x:p.x,y:p.y-.09}
       })
       models.segment.segmentForVideo(frame,time,result=>{
         const data = result.confidenceMasks![0]
@@ -66,16 +73,15 @@ export function createFilter(video: HTMLVideoElement, canvas: HTMLCanvasElement,
       ctx.drawImage(frame,0,0)
     }
     ctx.save()
-    const size=Math.min(h*.235,w*.195)
-    ctx.font='900 '+size+'px "Arial Black", Arial, sans-serif'
     ctx.textAlign='center'
     ctx.textBaseline='middle'
     ctx.fillStyle='#fff0dc'
     ctx.shadowColor='#43211c88'
     ctx.shadowBlur=size*.06
     ctx.shadowOffsetY=size*.045
+    ctx.fillText('202',left+prefixWidth/2,h*home.y)
     positions.forEach((p,i)=>{
-      const label=i?'7':'2026'
+      const label=i?'7':'6'
       const margin=ctx.measureText(label).width/2/w+.02
       p.x+=(Math.max(margin,Math.min(1-margin,targets[i].x))-p.x)*.44
       p.y+=(Math.max(.13,Math.min(.88,targets[i].y))-p.y)*.44
