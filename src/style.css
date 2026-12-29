@@ -4,7 +4,7 @@ body { margin: 0; background: white; color: #202024; font: 15px -apple-system, B
 main { width: min(92%, 960px, 113svh); margin: clamp(20px, 5svh, 58px) auto }
 header, #status, button, a, .controls, aside { display: flex; align-items: center }
 header { flex-wrap: wrap; gap: 10px 16px; margin-bottom: 18px }
-h1 { margin: 0; font-size: clamp(30px, 7vw, 56px); font-weight: 800; letter-spacing: -.035em; line-height: 1.1 }
+h1 { margin: 0; font-size: clamp(21px, 5vw, 39px); font-weight: 800; letter-spacing: -.035em; line-height: 1.1 }
 #status { margin-left: auto; color: #68686e; font-size: 13px; gap: 7px }
 #status:before { content: ''; width: 8px; height: 8px; background: #c5c5cb; border-radius: 50% }
 .live:before { background: #32bd60 !important }
