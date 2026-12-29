@@ -44,3 +44,14 @@ aside [aria-pressed=true] { outline: 2px solid #fa393e; outline-offset: 2px }
 #filter::before { content: ''; width: 18px; height: 18px; border-radius: 50%; background: linear-gradient(#776996,#ff9472,#ffcf60,#493950) }
 #filter[aria-pressed=true] { background: #27242a; color: white }
 #hint { word-break: keep-all }
+#playback, #review { transform: none; background: #111; object-fit: contain }
+#modes { display: flex; justify-content: center; gap: 4px; margin: 14px auto 0; font-size: 14px }
+#modes button { padding: 8px 16px; background: transparent; color: #67636a }
+#modes button[aria-pressed=true] { background: #242427; color: white }
+#shutter.movie svg { display: none }
+#shutter.movie::after { content: ''; width: 20px; height: 20px; border-radius: 50%; background: white }
+#shutter.recording::after { border-radius: 4px }
+aside { padding: 12px 9px; gap: 18px }
+aside > div { position: relative; flex: none }
+aside .remove { position: absolute; top: -9px; right: -8px; width: 25px; height: 25px; font: 20px/1 Arial; background: #242427; color: white; border-radius: 50%; border: 2px solid white }
+.clip::before { content: '▶'; position: absolute; color: white; text-shadow: 0 1px 5px #222 }
