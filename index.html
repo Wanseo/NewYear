@@ -13,6 +13,7 @@
       </header>
       <section class="screen" aria-label="카메라 화면">
         <video muted autoplay playsinline></video>
+        <canvas id="effect"></canvas>
         <img id="review" hidden alt="촬영한 사진" />
         <div id="intro">
           <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 6h4l2-3h6l2 3h4q2 0 2 2v11q0 2-2 2H3q-2 0-2-2V8q0-2 2-2Z"/><circle cx="12" cy="13" r="4.5"/></svg>
@@ -21,6 +22,10 @@
         </div>
         <output></output>
       </section>
+      <div id="filters">
+        <button id="filter" aria-pressed="true">노을 2027</button>
+        <span id="hint" role="status">양손을 들어 숫자를 움직여 보세요.</span>
+      </div>
       <div class="controls">
         <button id="timer" aria-label="3초 타이머" aria-pressed="true">
           <svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="8"/><path d="M10 2h4m-2 0v3m6 3 2-2m-8 8 3-4"/></svg><span>3초</span>
